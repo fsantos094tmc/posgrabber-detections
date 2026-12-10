@@ -1,0 +1,153 @@
+title: Remote Thread In iexplore.exe From iexplore.exe Or Untrusted Path
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0101
+status: experimental
+description: >
+  POSGrabber starts a suspended iexplore.exe, copies its own image in with WriteProcessMemory
+  and runs it with CreateRemoteThread (InjectSection.c:93-115). The first injection comes from the
+  dropper at whatever path it was run from (POSGrabber.c:152-154); later ones come from the injected
+  iexplore.exe itself (POSGrabber.c:232, InjectSection.c:118-123).
+references:
+  - InjectSection.c (copySectionToProcess, BeginInjection)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.defense-evasion
+  - attack.t1055
+logsource:
+  category: create_remote_thread
+  product: windows
+detection:
+  selection_target:
+    TargetImage|endswith: '\iexplore.exe'
+  selection_source_ie:
+    SourceImage|endswith: '\iexplore.exe'
+  filter_source_trusted:
+    SourceImage|startswith:
+      - 'C:\Windows\'
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+  condition: selection_target and (selection_source_ie or not filter_source_trusted)
+falsepositives:
+  - Security or accessibility tooling installed outside Windows / Program Files injecting into IE
+level: high
+---
+title: Suspicious Parent Of iexplore.exe (AppData, Or No Arguments From iexplore Or Untrusted Path)
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0102
+status: experimental
+description: >
+  The loader creates iexplore.exe with no arguments and CREATE_SUSPENDED (InjectSection.c:93).
+  On first run the parent is the dropper at any path; after reboot it is the AppData copy; the
+  injected copy respawns iexplore.exe when its partner dies (InjectSection.c:118-123).
+references:
+  - InjectSection.c (BeginInjection, MonitorChild)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.defense-evasion
+  - attack.t1055
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|endswith: '\iexplore.exe'
+  selection_no_args:
+    CommandLine|endswith:
+      - '\iexplore.exe'
+      - '\iexplore.exe"'
+  selection_parent_appdata:
+    ParentImage|contains: '\AppData\Roaming\'
+  selection_parent_ie:
+    ParentImage|endswith: '\iexplore.exe'
+  filter_parent_trusted:
+    ParentImage|startswith:
+      - 'C:\Windows\'
+      - 'C:\Program Files\'
+      - 'C:\Program Files (x86)\'
+  condition: selection_image and (selection_parent_appdata or (selection_no_args and (selection_parent_ie or not filter_parent_trusted)))
+falsepositives:
+  - Third-party launchers outside Windows / Program Files starting IE with no arguments
+level: medium
+---
+title: Process Memory Read Access From iexplore.exe
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0103
+name: posgrabber_ie_vmread
+status: experimental
+description: >
+  Sysmon event 10. The scraper opens target processes with PROCESS_VM_READ|PROCESS_QUERY_INFORMATION
+  (0x0010 + 0x0400 = 0x0410) from inside iexplore.exe (POSGrabber.c:307). Vista and later also grant
+  PROCESS_QUERY_LIMITED_INFORMATION (0x1000), so the logged value is normally 0x1410
+  (measured with lab/validate/granted_access.ps1). The open happens before the 64-bit skip
+  (POSGrabber.c:307-316), so 64-bit targets generate events too.
+  This is the building block for the correlation rule below.
+references:
+  - POSGrabber.c (ScanMemory)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.credential-access
+  - attack.t1003
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    SourceImage|endswith: '\iexplore.exe'
+    GrantedAccess:
+      - '0x410'
+      - '0x1410'
+  condition: selection
+falsepositives:
+  - Accessibility or DLP agents (verify they are not hosted in iexplore.exe)
+level: low
+---
+title: iexplore.exe Reading Many Processes' Memory In A Short Window
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0104
+status: experimental
+description: >
+  RAM-scraper behaviour: one process fans out OpenProcess(VM_READ) across many unrelated targets.
+  Sigma correlation (v2) rule; requires a backend that supports value_count.
+references:
+  - POSGrabber.c (ScanMemory loop)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.credential-access
+  - attack.t1003
+correlation:
+  type: value_count
+  rules:
+    - posgrabber_ie_vmread
+  group-by:
+    - SourceImage
+    - Computer
+  timespan: 2m
+  condition:
+    gte: 10
+    field: TargetImage
+level: high
+---
+title: Hidden Window Class Registered By Non-GUI Process (DetectShutdownClass)
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0105
+status: experimental
+description: >
+  The sample registers window class "DetectShutdownClass" to catch logoff/shutdown and flush
+  stolen data immediately (common.c: MonitorShutdown). Windows event logs do not record window
+  classes; hunt for it with EDR memory/handle telemetry or a YARA memory scan using the
+  POSGrabber_Strings_HighFidelity rule. Kept here as a documented gap.
+references:
+  - common.c (MonitorShutdown)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.collection
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: 'DetectShutdownClass'
+  condition: selection
+falsepositives:
+  - None
+level: informational

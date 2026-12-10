@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0001-lucene",
+  "name": "POSG 0001 [lucene] POSGrabber Registry Install Marker",
+  "description": "Detects creation of the HKCU\\Software\\Resilience Software\\Digit value that POSGrabber uses to store its bot GUID (Infect.c: SoftwareName + UniqName).",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:13 AND registry.path:*\\\\Software\\\\Resilience\\ Software\\\\Digit)"
+}

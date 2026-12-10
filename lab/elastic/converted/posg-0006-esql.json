@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0006-esql",
+  "name": "POSG 0006 [esql] POSGrabber Self-Update Child Command Line",
+  "description": "The update flow launches the new binary with a command line starting \"UpdateMutex:\" followed by the 5-character session key (remotescript.c: Update; POSGrabber.c: _entryPoint).",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"1\" and to_lower(process.command_line) like \"*updatemutex:*\""
+}

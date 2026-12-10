@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0003-lucene",
+  "name": "POSG 0003 [lucene] Windows File-Open Warning Suppression (LowRiskFileTypes)",
+  "description": "POSGrabber sets Policies\\Associations\\LowRiskFileTypes to \".exe;.bat;.reg;.vbs;\" so its downloaded executables launch with no security prompt (Infect.c: DisableOpenFileWarning).",
+  "severity": "medium",
+  "risk_score": 47,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:13 AND (registry.data.strings:*.exe* AND registry.path:*\\\\Policies\\\\Associations\\\\LowRiskFileTypes))"
+}

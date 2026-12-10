@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0101-lucene",
+  "name": "POSG 0101 [lucene] Remote Thread In iexplore.exe From iexplore.exe Or Untrusted Path",
+  "description": "POSGrabber starts a suspended iexplore.exe, copies its own image in with WriteProcessMemory and runs it with CreateRemoteThread (InjectSection.c:93-115). The first injection comes from the dropper at whatever path it was run from (POSGrabber.c:152-154); later ones come from the injected iexplore.exe itself (POSGrabber.c:232, InjectSection.c:118-123).",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:8 AND (winlog.event_data.TargetImage:*\\\\iexplore.exe AND (process.executable.caseless:*\\\\iexplore.exe OR (NOT (process.executable.caseless:(C\\:\\\\Windows\\\\* OR C\\:\\\\Program\\ Files\\\\* OR C\\:\\\\Program\\ Files\\ \\(x86\\)\\\\*))))))"
+}

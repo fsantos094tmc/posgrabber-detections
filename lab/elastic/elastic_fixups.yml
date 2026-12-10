@@ -1,0 +1,20 @@
+name: Corrections for Elastic's windows.sysmon_operational ingest pipeline
+# Applied AFTER pySigma's sysmon + ecs_windows pipelines. Each item was found by sending raw
+# events through Elastic's real pipeline (integration "windows" 3.13.1) and comparing fields.
+priority: 100
+transformations:
+  # The ingest pipeline removes winlog.event_data.Details and renders DWORD 0 as the string "0".
+  - id: details_dword_zero
+    type: replace_string
+    regex: '^DWORD \(0x00000000\)$'
+    replacement: '0'
+    field_name_conditions:
+      - type: include_fields
+        fields: ['winlog.event_data.Details']
+  - id: field_names
+    type: field_name_mapping
+    mapping:
+      winlog.event_data.Details: registry.data.strings
+      process.parent.executable.caseless: process.parent.executable   # sub-field not mapped
+      winlog.event_data.Computer: host.name
+      Computer: host.name

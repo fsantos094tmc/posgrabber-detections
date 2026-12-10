@@ -1,0 +1,153 @@
+title: POSGrabber Registry Install Marker
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0001
+status: experimental
+description: >
+  Detects creation of the HKCU\Software\Resilience Software\Digit value that POSGrabber
+  uses to store its bot GUID (Infect.c: SoftwareName + UniqName).
+references:
+  - Infect.c (Infect, CheckIfInfected), Globals.h (SoftwareName)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.persistence
+  - attack.t1112
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith: '\Software\Resilience Software\Digit'
+  condition: selection
+falsepositives:
+  - None known; the key name is family-specific
+level: high
+---
+title: Run Key Value Pointing To Self-Named AppData Executable
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0002
+status: experimental
+description: >
+  POSGrabber copies itself to %APPDATA%\<5 random lowercase>\<same 5>.exe and writes a Run-key
+  value (named with a GUID) pointing at it (Infect.c:58-63,96,112). This matches the 5-char folder and file name
+  SHAPE only, using wildcards because Elasticsearch regex rejects (?i) and $ anchors.
+  The "5 letters, folder name == file name" check is the post-filter in
+  lab/elastic/postfilter_runkey.esql.
+references:
+  - Infect.c (Infect), InjectSection.c
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.persistence
+  - attack.t1547.001
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection_key:
+    TargetObject|contains: '\Microsoft\Windows\CurrentVersion\Run\'
+  selection_value:
+    Details|endswith: '\AppData\Roaming\?????\?????.exe'
+  condition: selection_key and selection_value
+falsepositives:
+  - Rare legitimate software that names its folder and binary identically with 5 letters
+level: high
+---
+title: Windows File-Open Warning Suppression (LowRiskFileTypes)
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0003
+status: experimental
+description: >
+  POSGrabber sets Policies\Associations\LowRiskFileTypes to ".exe;.bat;.reg;.vbs;" so its
+  downloaded executables launch with no security prompt (Infect.c: DisableOpenFileWarning).
+references:
+  - Infect.c (DisableOpenFileWarning)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.defense-evasion
+  - attack.t1562
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith: '\Policies\Associations\LowRiskFileTypes'
+    Details|contains: '.exe'
+  condition: selection
+falsepositives:
+  - Administrators deliberately relaxing prompts via GPO (verify the writing process)
+level: medium
+---
+title: Internet Zone 1806 Launch-Warning Disabled
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0004
+status: experimental
+description: >
+  POSGrabber sets Internet Settings\Zones\0\1806 = 0 (Infect.c) to stop the
+  "launching applications and unsafe files" prompt for the My Computer zone.
+references:
+  - Infect.c (DisableOpenFileWarning)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.defense-evasion
+  - attack.t1562
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    TargetObject|endswith: '\Internet Settings\Zones\0\1806'
+    Details: 'DWORD (0x00000000)'
+  condition: selection
+falsepositives:
+  - Legacy line-of-business apps configured by GPO
+level: medium
+---
+title: Executable Dropped Into Internet Cache Directory
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0005
+status: experimental
+description: >
+  The download command writes <rand>\<rand>.exe under CSIDL_INTERNET_CACHE and runs it
+  (remotescript.c: Downloader).
+references:
+  - remotescript.c (Downloader)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection_path:
+    TargetFilename|contains:
+      - '\Temporary Internet Files\'
+      - '\Microsoft\Windows\INetCache\'
+  selection_ext:
+    TargetFilename|endswith: '.exe'
+  condition: selection_path and selection_ext
+falsepositives:
+  - Browser cache of a downloaded installer (rare; browsers do not normally store .exe here)
+level: medium
+---
+title: POSGrabber Self-Update Child Command Line
+id: 5b1f7a40-0d4e-4c1b-9a10-9e0a0c0d0006
+status: experimental
+description: >
+  The update flow launches the new binary with a command line starting "UpdateMutex:" followed
+  by the 5-character session key (remotescript.c: Update; POSGrabber.c: _entryPoint).
+references:
+  - remotescript.c (Update), Globals.h (UpdateMutexMark)
+author: fsantos094tmc
+date: 2026-11-28
+tags:
+  - attack.execution
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains: 'UpdateMutex:'
+  condition: selection
+falsepositives:
+  - None known
+level: high

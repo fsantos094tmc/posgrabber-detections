@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0006-lucene",
+  "name": "POSG 0006 [lucene] POSGrabber Self-Update Child Command Line",
+  "description": "The update flow launches the new binary with a command line starting \"UpdateMutex:\" followed by the 5-character session key (remotescript.c: Update; POSGrabber.c: _entryPoint).",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:1 AND process.command_line:*UpdateMutex\\:*)"
+}

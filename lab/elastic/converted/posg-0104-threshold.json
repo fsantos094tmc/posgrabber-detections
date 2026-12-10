@@ -1,0 +1,33 @@
+{
+  "rule_id": "posg-0104-threshold",
+  "name": "POSG 0104 [threshold] iexplore reads >=10 processes in 2m",
+  "description": "value_count correlation, 2-minute lookback evaluated every minute.",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-120s",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "threshold",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:10 AND ((winlog.event_data.GrantedAccess:(0x410 OR 0x1410)) AND process.executable.caseless:*\\\\iexplore.exe))",
+  "threshold": {
+    "field": [
+      "host.name",
+      "process.executable"
+    ],
+    "value": 1,
+    "cardinality": [
+      {
+        "field": "winlog.event_data.TargetImage",
+        "value": 10
+      }
+    ]
+  }
+}

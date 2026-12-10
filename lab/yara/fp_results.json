@@ -1,0 +1,74 @@
+{
+ "C:\\Windows\\System32": {
+  "counts": {
+   "scanned": 22527,
+   "bytes": 12402895642,
+   "mz": 9920,
+   "mz_under_1MB": 8993,
+   "i386_under_200KB": 3202,
+   "skipped_PermissionError": 321,
+   "skipped_too large": 1
+  },
+  "rule_hits": [],
+  "unguarded_rule1_hits": [],
+  "files_with_unique_strings": [],
+  "distinct_field_strings_per_file": {
+   "0": 22481,
+   "1": 46
+  },
+  "distinct_command_strings_per_file": {
+   "0": 22356,
+   "1": 163,
+   "2": 7,
+   "3": 1
+  }
+ },
+ "C:\\Windows\\SysWOW64": {
+  "counts": {
+   "scanned": 4938,
+   "bytes": 1309922915,
+   "mz": 3887,
+   "mz_under_1MB": 3631,
+   "i386_under_200KB": 2784
+  },
+  "rule_hits": [],
+  "unguarded_rule1_hits": [],
+  "files_with_unique_strings": [],
+  "distinct_field_strings_per_file": {
+   "0": 4928,
+   "1": 10
+  },
+  "distinct_command_strings_per_file": {
+   "0": 4889,
+   "1": 45,
+   "2": 3,
+   "3": 1
+  }
+ },
+ "C:\\Program Files (x86)": {
+  "counts": {
+   "scanned": 21703,
+   "bytes": 15191099928,
+   "mz": 1871,
+   "mz_under_1MB": 1220,
+   "i386_under_200KB": 651,
+   "skipped_too large": 27,
+   "skipped_PermissionError": 2
+  },
+  "rule_hits": [],
+  "unguarded_rule1_hits": [],
+  "files_with_unique_strings": [],
+  "distinct_field_strings_per_file": {
+   "0": 21609,
+   "1": 82,
+   "2": 10,
+   "3": 2
+  },
+  "distinct_command_strings_per_file": {
+   "0": 21145,
+   "1": 521,
+   "2": 24,
+   "3": 13
+  }
+ }
+}

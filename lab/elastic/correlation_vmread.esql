@@ -1,0 +1,8 @@
+FROM logs-windows.sysmon_operational-*
+| WHERE event.code == "10"
+    AND TO_LOWER(process.executable) LIKE "*\\iexplore.exe"
+    AND TO_LOWER(winlog.event_data.GrantedAccess) IN ("0x410", "0x1410")
+| EVAL window_start = DATE_TRUNC(2 minutes, @timestamp)
+| STATS distinct_targets = COUNT_DISTINCT(TO_LOWER(winlog.event_data.TargetImage))
+    BY window_start, host.name, process.executable
+| WHERE distinct_targets >= 10

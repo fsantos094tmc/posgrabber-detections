@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0102-lucene",
+  "name": "POSG 0102 [lucene] Suspicious Parent Of iexplore.exe (AppData, Or No Arguments From iexplore Or Untrusted Path)",
+  "description": "The loader creates iexplore.exe with no arguments and CREATE_SUSPENDED (InjectSection.c:93). On first run the parent is the dropper at any path; after reboot it is the AppData copy; the injected copy respawns iexplore.exe when its partner dies (InjectSection.c:118-123).",
+  "severity": "medium",
+  "risk_score": 47,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:1 AND (process.executable.caseless:*\\\\iexplore.exe AND (process.parent.executable:*\\\\AppData\\\\Roaming\\\\* OR ((process.command_line:(*\\\\iexplore.exe OR *\\\\iexplore.exe\\\")) AND (process.parent.executable:*\\\\iexplore.exe OR (NOT (process.parent.executable:(C\\:\\\\Windows\\\\* OR C\\:\\\\Program\\ Files\\\\* OR C\\:\\\\Program\\ Files\\ \\(x86\\)\\\\*))))))))"
+}

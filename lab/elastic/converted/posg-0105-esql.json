@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0105-esql",
+  "name": "POSG 0105 [esql] Hidden Window Class Registered By Non-GUI Process (DetectShutdownClass)",
+  "description": "The sample registers window class \"DetectShutdownClass\" to catch logoff/shutdown and flush stolen data immediately (common.c: MonitorShutdown). Windows event logs do not record window classes; hunt for it with EDR memory/handle telemetry or a YARA memory scan using the POSGrabber_Strings_HighFidelity rule. Kept here as a documented gap.",
+  "severity": "low",
+  "risk_score": 1,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"1\" and to_lower(process.command_line) like \"*detectshutdownclass*\""
+}

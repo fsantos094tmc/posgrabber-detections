@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0003-esql",
+  "name": "POSG 0003 [esql] Windows File-Open Warning Suppression (LowRiskFileTypes)",
+  "description": "POSGrabber sets Policies\\Associations\\LowRiskFileTypes to \".exe;.bat;.reg;.vbs;\" so its downloaded executables launch with no security prompt (Infect.c: DisableOpenFileWarning).",
+  "severity": "medium",
+  "risk_score": 47,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"13\" and to_lower(registry.data.strings) like \"*.exe*\" and ends_with(to_lower(registry.path), \"\\\\policies\\\\associations\\\\lowriskfiletypes\")"
+}

@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0004-lucene",
+  "name": "POSG 0004 [lucene] Internet Zone 1806 Launch-Warning Disabled",
+  "description": "POSGrabber sets Internet Settings\\Zones\\0\\1806 = 0 (Infect.c) to stop the \"launching applications and unsafe files\" prompt for the My Computer zone.",
+  "severity": "medium",
+  "risk_score": 47,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:13 AND (registry.data.strings:0 AND registry.path:*\\\\Internet\\ Settings\\\\Zones\\\\0\\\\1806))"
+}

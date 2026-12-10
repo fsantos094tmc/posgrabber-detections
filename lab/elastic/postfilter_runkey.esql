@@ -1,0 +1,5 @@
+FROM logs-windows.sysmon_operational-* METADATA _id, _index, _version
+| WHERE event.code == "13" AND TO_LOWER(registry.path) LIKE "*\\microsoft\\windows\\currentversion\\run\\*"
+| EVAL data = TO_LOWER(MV_FIRST(registry.data.strings))
+| GROK data """\\appdata\\roaming\\(?<folder>[a-z]{5})\\(?<exe>[a-z]{5})\.exe"?$"""
+| WHERE folder == exe

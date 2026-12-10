@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0104-esql",
+  "name": "POSG 0104 [esql] iexplore reads >=10 processes in a 2m bucket",
+  "description": "value_count correlation, fixed 2-minute buckets.",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "FROM logs-windows.sysmon_operational-*\n| WHERE event.code == \"10\"\n    AND TO_LOWER(process.executable) LIKE \"*\\\\iexplore.exe\"\n    AND TO_LOWER(winlog.event_data.GrantedAccess) IN (\"0x410\", \"0x1410\")\n| EVAL window_start = DATE_TRUNC(2 minutes, @timestamp)\n| STATS distinct_targets = COUNT_DISTINCT(TO_LOWER(winlog.event_data.TargetImage))\n    BY window_start, host.name, process.executable\n| WHERE distinct_targets >= 10\n"
+}

@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0005-esql",
+  "name": "POSG 0005 [esql] Executable Dropped Into Internet Cache Directory",
+  "description": "The download command writes <rand>\\<rand>.exe under CSIDL_INTERNET_CACHE and runs it (remotescript.c: Downloader).",
+  "severity": "medium",
+  "risk_score": 47,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"11\" and (to_lower(file.path) like \"*\\\\temporary internet files\\\\*\" or to_lower(file.path) like \"*\\\\microsoft\\\\windows\\\\inetcache\\\\*\") and ends_with(to_lower(file.path), \".exe\")"
+}

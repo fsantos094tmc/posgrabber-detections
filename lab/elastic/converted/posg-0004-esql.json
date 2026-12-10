@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0004-esql",
+  "name": "POSG 0004 [esql] Internet Zone 1806 Launch-Warning Disabled",
+  "description": "POSGrabber sets Internet Settings\\Zones\\0\\1806 = 0 (Infect.c) to stop the \"launching applications and unsafe files\" prompt for the My Computer zone.",
+  "severity": "medium",
+  "risk_score": 47,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"13\" and to_lower(registry.data.strings)==\"0\" and ends_with(to_lower(registry.path), \"\\\\internet settings\\\\zones\\\\0\\\\1806\")"
+}

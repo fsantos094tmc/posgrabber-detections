@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0005-lucene",
+  "name": "POSG 0005 [lucene] Executable Dropped Into Internet Cache Directory",
+  "description": "The download command writes <rand>\\<rand>.exe under CSIDL_INTERNET_CACHE and runs it (remotescript.c: Downloader).",
+  "severity": "medium",
+  "risk_score": 47,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:11 AND ((file.path:(*\\\\Temporary\\ Internet\\ Files\\\\* OR *\\\\Microsoft\\\\Windows\\\\INetCache\\\\*)) AND file.path:*.exe))"
+}

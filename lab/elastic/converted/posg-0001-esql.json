@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0001-esql",
+  "name": "POSG 0001 [esql] POSGrabber Registry Install Marker",
+  "description": "Detects creation of the HKCU\\Software\\Resilience Software\\Digit value that POSGrabber uses to store its bot GUID (Infect.c: SoftwareName + UniqName).",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"13\" and ends_with(to_lower(registry.path), \"\\\\software\\\\resilience software\\\\digit\")"
+}

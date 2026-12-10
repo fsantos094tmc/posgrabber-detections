@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0103-esql",
+  "name": "POSG 0103 [esql] Process Memory Read Access From iexplore.exe",
+  "description": "Sysmon event 10. The scraper opens target processes with PROCESS_VM_READ|PROCESS_QUERY_INFORMATION (0x0010 + 0x0400 = 0x0410) from inside iexplore.exe (POSGrabber.c:307). Vista and later also grant PROCESS_QUERY_LIMITED_INFORMATION (0x1000), so the logged value is normally 0x1410 (measured with lab/validate/granted_access.ps1). The open happens before the 64-bit skip (POSGrabber.c:307-316), so 64-bit targets generate events too. This is the building block for the correlation rule below.",
+  "severity": "low",
+  "risk_score": 21,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"10\" and (to_lower(winlog.event_data.GrantedAccess) in (\"0x410\", \"0x1410\")) and ends_with(to_lower(process.executable.caseless), \"\\\\iexplore.exe\")"
+}

@@ -1,0 +1,47 @@
+# POSGrabber network detections (Suricata 6/7 syntax)
+# Source of every field name: Globals.h (var* strings), GetOSInfo.c (GatherInfo / CryptEncodeCombine),
+# HttpInteract.c (HttpMain / GetCookie).
+#
+# Wire format facts used below:
+#   - Method POST, header "Content-Type:application/x-www-form-urlencoded" (no space after colon)
+#   - Body, in order: page=<b64> [&ump=<b64>] [&unm= &cnm= &query= &spec=] &opt=<b64> &view=<b64> &var=<b64> &val=<b64 key>
+#   - &val= is the base64 of a 5-byte XOR key => exactly 8 chars, last char '='
+#   - Server replies with Set-Cookie: response=...  (commands)
+#   - Fallback User-Agent has no space after "Mozilla/4.0"
+
+# 1) Beacon body structure (high fidelity)
+alert http $HOME_NET any -> $EXTERNAL_NET any ( \
+    msg:"POSGrabber C2 beacon POST body (page=...&opt=...&view=...&var=...&val=)"; \
+    flow:established,to_server; \
+    http.method; content:"POST"; \
+    http.request_body; content:"page="; startswith; \
+    content:"&opt="; content:"&view="; content:"&var="; content:"&val="; \
+    pcre:"/&opt=[A-Za-z0-9+\/=]+&view=[A-Za-z0-9+\/=]+&var=[A-Za-z0-9+\/=]+&val=[A-Za-z0-9+\/]{7}=$/"; \
+    flowbits:set,posgrabber.beacon; \
+    classtype:trojan-activity; sid:1000001; rev:1; \
+    metadata:attack_target Client_Endpoint, mitre_technique_id T1071.001;)
+
+# 2) Server command cookie after a beacon (confirms C2 tasking)
+alert http $EXTERNAL_NET any -> $HOME_NET any ( \
+    msg:"POSGrabber C2 command cookie (response=) after beacon"; \
+    flow:established,to_client; flowbits:isset,posgrabber.beacon; \
+    http.cookie; content:"response="; pcre:"/(^|, )response=/"; \
+    classtype:trojan-activity; sid:1000002; rev:2; \
+    metadata:attack_target Client_Endpoint, mitre_technique_id T1071.001;)
+
+# 3) Full-profile first beacon (carries host identity fields)
+alert http $HOME_NET any -> $EXTERNAL_NET any ( \
+    msg:"POSGrabber first-contact profile (unm/cnm/query/spec fields)"; \
+    flow:established,to_server; \
+    http.method; content:"POST"; \
+    http.request_body; content:"page="; startswith; \
+    content:"&unm="; content:"&cnm="; content:"&query="; content:"&spec="; \
+    classtype:trojan-activity; sid:1000003; rev:1;)
+
+# 4) Hardcoded fallback User-Agent (low fidelity, hunting)
+alert http $HOME_NET any -> $EXTERNAL_NET any ( \
+    msg:"POSGrabber fallback User-Agent (Mozilla/4.0(compatible\; MSIE 7.0b\; Windows NT 6.0)) POST"; \
+    flow:established,to_server; \
+    http.method; content:"POST"; \
+    http.user_agent; content:"Mozilla/4.0(compatible|3b| MSIE 7.0b|3b| Windows NT 6.0)"; \
+    classtype:misc-activity; sid:1000004; rev:2;)

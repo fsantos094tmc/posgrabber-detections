@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0101-esql",
+  "name": "POSG 0101 [esql] Remote Thread In iexplore.exe From iexplore.exe Or Untrusted Path",
+  "description": "POSGrabber starts a suspended iexplore.exe, copies its own image in with WriteProcessMemory and runs it with CreateRemoteThread (InjectSection.c:93-115). The first injection comes from the dropper at whatever path it was run from (POSGrabber.c:152-154); later ones come from the injected iexplore.exe itself (POSGrabber.c:232, InjectSection.c:118-123).",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "from logs-windows.sysmon_operational-* metadata _id, _index, _version | where to_lower(winlog.channel)==\"microsoft-windows-sysmon/operational\" and to_lower(event.code)==\"8\" and ends_with(to_lower(winlog.event_data.TargetImage), \"\\\\iexplore.exe\") and (ends_with(to_lower(process.executable.caseless), \"\\\\iexplore.exe\") or not (starts_with(to_lower(process.executable.caseless), \"c:\\\\windows\\\\\") or starts_with(to_lower(process.executable.caseless), \"c:\\\\program files\\\\\") or starts_with(to_lower(process.executable.caseless), \"c:\\\\program files (x86)\\\\\")))"
+}

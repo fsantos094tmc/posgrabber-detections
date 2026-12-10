@@ -1,0 +1,17 @@
+{
+  "rule_id": "posg-0002-postfilter",
+  "name": "POSG 0002 [postfilter] Run key folder name == exe name",
+  "description": "Infect.c:58-63: AppData/<x>/<x>.exe where x is 5 lowercase letters.",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "esql",
+  "language": "esql",
+  "query": "FROM logs-windows.sysmon_operational-* METADATA _id, _index, _version\n| WHERE event.code == \"13\" AND TO_LOWER(registry.path) LIKE \"*\\\\microsoft\\\\windows\\\\currentversion\\\\run\\\\*\"\n| EVAL data = TO_LOWER(MV_FIRST(registry.data.strings))\n| GROK data \"\"\"\\\\appdata\\\\roaming\\\\(?<folder>[a-z]{5})\\\\(?<exe>[a-z]{5})\\.exe\"?$\"\"\"\n| WHERE folder == exe\n"
+}

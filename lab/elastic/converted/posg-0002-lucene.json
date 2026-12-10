@@ -1,0 +1,20 @@
+{
+  "rule_id": "posg-0002-lucene",
+  "name": "POSG 0002 [lucene] Run Key Value Pointing To Self-Named AppData Executable",
+  "description": "POSGrabber copies itself to %APPDATA%\\<5 random lowercase>\\<same 5>.exe and writes a Run-key value (named with a GUID) pointing at it (Infect.c:58-63,96,112). This matches the 5-char folder and file name SHAPE only, using wildcards because Elasticsearch regex rejects (?i) and $ anchors. The \"5 letters, folder name == file name\" check is the post-filter in lab/elastic/postfilter_runkey.esql.",
+  "severity": "high",
+  "risk_score": 73,
+  "tags": [
+    "posgrabber-lab"
+  ],
+  "interval": "1m",
+  "from": "now-15m",
+  "max_signals": 200,
+  "enabled": false,
+  "type": "query",
+  "language": "lucene",
+  "index": [
+    "logs-windows.sysmon_operational-*"
+  ],
+  "query": "winlog.channel:Microsoft\\-Windows\\-Sysmon\\/Operational AND (event.code:13 AND (registry.path:*\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run\\\\* AND registry.data.strings:*\\\\AppData\\\\Roaming\\?????\\?????.exe))"
+}
